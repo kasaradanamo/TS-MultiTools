@@ -9,8 +9,7 @@
         "PlayerMixin"
 	],
     "client": [
-        "client.AbstractClientPlayerMixin",
-        "client.RangeSelectItemModelPropertiesAccessor"
+        "client.AbstractClientPlayerMixin"
     ],
 	"injectors": {
 		"defaultRequire": 1

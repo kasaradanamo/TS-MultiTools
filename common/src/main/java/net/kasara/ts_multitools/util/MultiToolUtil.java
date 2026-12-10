@@ -1,9 +1,7 @@
 package net.kasara.ts_multitools.util;
 
-import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -22,9 +20,6 @@ import java.util.List;
  * マルチツールの設定ユーティリティ
  */
 public class MultiToolUtil {
-
-    private static final HolderGetter<Block> BLOCK_LOOKUP =
-            BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
 
     /**
      * マルチツールの設定を適応する
@@ -48,21 +43,6 @@ public class MultiToolUtil {
                 .repairable(material.repairItems())
                 .enchantable(material.enchantmentValue());
 
-        // 採掘用コンポーネント
-        Tool toolComp = new Tool(
-                List.of(
-                        // 採掘してもドロップしないブロック
-                        Tool.Rule.deniesDrops(BLOCK_LOOKUP.getOrThrow(material.incorrectBlocksForDrops())),
-                        // 通常の採掘可能ブロック
-                        Tool.Rule.minesAndDrops(BLOCK_LOOKUP.getOrThrow(effectiveBlocks), material.speed()),
-                        // 蜘蛛の巣破壊できるようにする
-                        Tool.Rule.minesAndDrops(HolderSet.direct(Blocks.COBWEB.builtInRegistryHolder()), 15.0F)
-                ),
-                1.0F, // 採掘対象外のブロックの採掘速度
-                1,      // 消費耐久値
-                true    // クリエイティブでブロックを壊せるか
-        );
-
         // 武器コンポーネント
         Weapon weaponComp = new Weapon(1);
 
@@ -81,7 +61,20 @@ public class MultiToolUtil {
                 .build();
 
         return basePros
-                .component(DataComponents.TOOL, toolComp)
+                // 採掘用コンポーネント
+                .delayedComponent(DataComponents.TOOL, registries -> new Tool(
+                        List.of(
+                                // 採掘してもドロップしないブロック
+                                Tool.Rule.deniesDrops(registries.getOrThrow(material.incorrectBlocksForDrops())),
+                                // 通常の採掘可能ブロック
+                                Tool.Rule.minesAndDrops(registries.getOrThrow(effectiveBlocks), material.speed()),
+                                // 蜘蛛の巣破壊できるようにする
+                                Tool.Rule.minesAndDrops(HolderSet.direct(Blocks.COBWEB.builtInRegistryHolder()), 15.0F)
+                        ),
+                        1.0F, // 採掘対象外のブロックの採掘速度
+                        1,      // 消費耐久値
+                        true    // クリエイティブでブロックを壊せるか
+                ))
                 .component(DataComponents.WEAPON, weaponComp)
                 .attributes(attrComp);
     }

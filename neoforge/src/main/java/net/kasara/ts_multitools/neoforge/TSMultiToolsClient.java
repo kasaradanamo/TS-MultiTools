@@ -5,19 +5,21 @@ import net.kasara.ts_multitools.client.SlimePullProperty;
 import net.kasara.ts_multitools.client.option.ModKeyMappingsCommon;
 import net.kasara.ts_multitools.client.render.block.PedestalRenderRegistry;
 import net.kasara.ts_multitools.client.render.entity.SlimeArrowRenderer;
+import net.kasara.ts_multitools.entity.SlimeArrowEntity;
 import net.kasara.ts_multitools.network.ModPacketsCommon;
 import net.kasara.ts_multitools.neoforge.client.ModClientEvents;
 import net.kasara.ts_multitools.neoforge.client.option.ModKeyMappings;
 import net.kasara.ts_multitools.neoforge.entity.ModEntities;
 import net.kasara.ts_multitools.neoforge.network.ModPackets;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 @Mod(value = TSMultiTools.MOD_ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = TSMultiTools.MOD_ID, value = Dist.CLIENT)
@@ -44,8 +46,8 @@ public class TSMultiToolsClient {
         modEventBus.addListener(this::registerItemModelProperties);
     }
 
-    private void registerItemModelProperties(RegisterRangeSelectItemModelPropertyEvent event) {
-        event.register(SlimePullProperty.ID, SlimePullProperty.MAP_CODEC);
+    private void registerItemModelProperties(RegisterEvent event) {
+        event.register(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, SlimePullProperty.ID, () -> SlimePullProperty.MAP_CODEC);
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {
@@ -61,11 +63,14 @@ public class TSMultiToolsClient {
         TSMultiTools.LOGGER.info("Registering addon Mod Key Mappings for "+ TokorotenSlimeAPI.getModId() +" (from " + TSMultiTools.MOD_ID + ")");
     }
 
-    private void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+    private void registerRenderers(RegisterEvent event) {
         // スライム矢の描画
-        event.registerEntityRenderer(ModEntities.SLIME_ARROW.get(), SlimeArrowRenderer::new);
+        event.register(ClientRegistries.ENTITY_RENDERER, helper -> {
+            EntityRendererProvider<SlimeArrowEntity> slimeArrow = SlimeArrowRenderer::new;
+            helper.register(ModEntities.SLIME_ARROW.getId(), slimeArrow);
 
-        // 登録完了ログを出力
-        TSMultiTools.LOGGER.info("Registering addon Mod Renderers for "+ TokorotenSlimeAPI.getModId() +" (from " + TSMultiTools.MOD_ID + ")");
+            // 登録完了ログを出力
+            TSMultiTools.LOGGER.info("Registering addon Mod Renderers for "+ TokorotenSlimeAPI.getModId() +" (from " + TSMultiTools.MOD_ID + ")");
+        });
     }
 }

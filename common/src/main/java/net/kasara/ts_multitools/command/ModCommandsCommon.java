@@ -1,10 +1,10 @@
 package net.kasara.ts_multitools.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.kasara.ts_multitools.server.SlimeUseCountManager;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionCheck;
@@ -44,10 +44,10 @@ public final class ModCommandsCommon {
 
                         // "set" サブコマンド
                         .then(Commands.literal("set")
-                                .then(Commands.argument("count", IntegerArgumentType.integer(0))
+                                .then(Commands.argument("count", IntegerArgument.integer(0))
                                         .executes(context -> {
                                             // 引数の取得
-                                            int count = IntegerArgumentType.getInteger(context, "count");
+                                            int count = IntegerArgument.getInteger(context, "count");
 
                                             // コマンド実行者のプレイヤー取得
                                             ServerPlayer player = context.getSource().getPlayer();
